@@ -27,6 +27,8 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import com.webitel.chat.sdk.ChatButtonAction
 import com.webitel.chat.sdk.ChatKeyboard
+import com.webitel.chat.sdk.ChatKeyboardButton
+import com.webitel.chat.sdk.ChatKeyboardReaction
 import com.webitel.chat.sdk.MessageAttachment
 import com.webitel.chat.sdk.MessageContent
 import com.webitel.chat.sdk.demo_android.R
@@ -354,13 +356,14 @@ class MessagesAdapter(
                     }
                     row.buttons.forEach { btn ->
                         val isDanger = btn.metadata?.get("danger") == true
-                        val styleAttr = if (isDanger)
+                        val isSelected = btn.isSelected(keyboard.selection)
+                        val styleAttr = if (isDanger || isSelected)
                             com.google.android.material.R.attr.materialButtonStyle
                         else
                             com.google.android.material.R.attr.materialButtonOutlinedStyle
 
                         val btnView = MaterialButton(ctx, null, styleAttr).apply {
-                            text = btn.label
+                            text = if (isSelected) "✓ ${btn.label}" else btn.label
                             isAllCaps = false
                             layoutParams = LinearLayout.LayoutParams(
                                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
@@ -374,11 +377,13 @@ class MessagesAdapter(
             }
 
             is ChatKeyboard.ListMenu -> {
-                val triggerLabel = keyboard.title
                 val allButtons = keyboard.sections.flatMap { it.buttons }
+                val selected = allButtons.firstOrNull { it.isSelected(keyboard.selection) }
+                val triggerLabel = selected?.let { "${keyboard.title}: ${it.label}" } ?: keyboard.title
                 val labels = keyboard.sections.flatMap { section ->
                     section.buttons.map { btn ->
-                        if (section.title.isNotBlank()) "[${section.title}]  ${btn.label}" else btn.label
+                        val label = if (section.title.isNotBlank()) "[${section.title}]  ${btn.label}" else btn.label
+                        if (btn.isSelected(keyboard.selection)) "✓ $label" else label
                     }
                 }.toTypedArray()
 
@@ -406,6 +411,10 @@ class MessagesAdapter(
             }
         }
     }
+
+    // SDK: `selection.buttonCode` is the id of the button already pressed
+    private fun ChatKeyboardButton.isSelected(selection: ChatKeyboardReaction?) =
+        selection?.buttonCode == id
 
     // ─── ViewHolders ──────────────────────────────────────────────────────────
 

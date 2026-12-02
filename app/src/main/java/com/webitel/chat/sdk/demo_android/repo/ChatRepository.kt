@@ -142,6 +142,11 @@ class ChatRepository private constructor() : ChatEventListener, ConnectionListen
                 deletion.handleDeleted(event.dialogId, event.messageId, event.deletion)
                 dialogs.refresh(event.dialogId)
             }
+            is MessageEvent.KeyboardSelected -> {
+                messages.handleKeyboardSelected(event.dialogId, event.messageId, event.selection)
+                // SDK already updated `dialog.lastMessage` if it was the selected one
+                dialogs.refresh(event.dialogId)
+            }
             is MessageEvent.ReactionsChanged ->
                 reactions.handleReactionsChanged(event.dialogId, event.messageId, event.reactions)
             is ActivityEvent.Typing ->

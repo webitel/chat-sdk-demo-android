@@ -1,6 +1,7 @@
 package com.webitel.chat.sdk.demo_android.repo
 
 import com.webitel.chat.sdk.ChatClient
+import com.webitel.chat.sdk.ChatKeyboardReaction
 import com.webitel.chat.sdk.Dialog
 import com.webitel.chat.sdk.HistoryCursor
 import com.webitel.chat.sdk.HistoryRequest
@@ -15,6 +16,7 @@ import com.webitel.chat.sdk.demo_android.ui.dialog.FileState
 import com.webitel.chat.sdk.demo_android.ui.dialog.MessageUI
 import com.webitel.chat.sdk.demo_android.ui.dialog.toReplyUI
 import com.webitel.chat.sdk.demo_android.ui.dialog.toUI
+import com.webitel.chat.sdk.withKeyboardSelection
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -96,6 +98,18 @@ class MessagesRepository(private val client: () -> ChatClient) {
         // SDK: send the button click to the bot
         awaitResult<Unit> {
             client().sendAction(messageId, MessageAction.ButtonClick(id = buttonId, data = data), it)
+        }
+    }
+
+
+    /**
+     * Called for `MessageEvent.KeyboardSelected` (pressed by me on any device, or by another participant).
+     * UI is updated only from this event — it comes for my own taps too, so there is no local state to keep in sync.
+     */
+    fun handleKeyboardSelected(dialogId: String, messageId: String, selection: ChatKeyboardReaction) {
+        // SDK: apply the selection to the stored message content
+        updateByMessageId(dialogId, messageId) {
+            it.copy(content = it.content.withKeyboardSelection(selection))
         }
     }
 

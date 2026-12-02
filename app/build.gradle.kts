@@ -5,7 +5,8 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-val chatSdk = "com.github.webitel:chat-sdk-android:1.1.2"
+//val chatSdk = "com.webitel:chat-sdk-android:1.1.2"
+val chatSdk = "com.github.webitel:chat-sdk-android:1.2.0"
 
 android {
     namespace = "com.webitel.chat.sdk.demo_android"
